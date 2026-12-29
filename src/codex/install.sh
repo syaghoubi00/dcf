@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 022
 
 github=https://github.com/openai/codex/releases/download
 github_api=https://api.github.com/repos/openai/codex/releases
@@ -33,8 +34,8 @@ version=${version#v}
     printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' ||
     die "Invalid Codex version: '$version'"
 
-binary="codex-$arch-unknown-linux-musl"
-asset="$binary.tar.gz"
+target="$arch-unknown-linux-musl"
+asset="codex-package-$target.tar.gz"
 
 command -v apt-get >/dev/null 2>&1 ||
     die "This Feature currently supports Debian and Ubuntu-based images."
@@ -78,5 +79,32 @@ download_with_fallback \
     "$archive"
 printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check
 
-tar -xzf "$archive" -C "$tmpdir" "$binary"
-install -m 0755 "$tmpdir/$binary" /usr/local/bin/codex
+# Keep the upstream package layout intact so Codex can locate its helpers.
+package="$tmpdir/package"
+mkdir "$package"
+tar -xzf "$archive" --no-same-owner --no-same-permissions -C "$package"
+
+manifest="$package/codex-package.json"
+jq -e --arg version "${tag#rust-v}" --arg target "$target" '
+    .version == $version and .target == $target and .entrypoint == "bin/codex"
+' "$manifest" >/dev/null || die "Invalid Codex package manifest in $asset."
+
+require_executable() {
+    [ -f "$package/$1" ] && [ -x "$package/$1" ] ||
+        die "Missing or non-executable Codex package file: $1"
+}
+
+require_executable bin/codex
+require_executable codex-resources/bwrap
+require_executable codex-path/rg
+# Older packages (including 0.142.4) predate the separate host and executor.
+if jq -e 'has("execServer")' "$manifest" >/dev/null; then
+    require_executable bin/codex-code-mode-host
+    require_executable bin/codex-exec-server
+fi
+
+install_dir=/usr/local/lib/codex
+mkdir -p /usr/local/lib /usr/local/bin
+rm -rf "$install_dir"
+mv "$package" "$install_dir"
+ln -sfn "$install_dir/bin/codex" /usr/local/bin/codex
