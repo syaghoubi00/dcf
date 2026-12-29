@@ -1,7 +1,7 @@
-Installs the latest stable Codex CLI from the [official GitHub releases](https://github.com/openai/codex/releases/latest). The installer verifies the archive against the SHA-256 digest published in GitHub's release metadata and fails if the digest is missing or does not match. No Node.js runtime is required.
+Installs the latest stable Codex CLI from the [official GitHub releases](https://github.com/openai/codex/releases/latest). The installer verifies the archive against the SHA-256 digest published in the selected release metadata and fails if the digest is missing or does not match. No Node.js runtime is required.
 
 Supports Debian/Ubuntu-based Linux images on AMD64 and ARM64. The executable is installed at `/usr/local/bin/codex` for all container users.
 
 Run `codex` as your normal development user and sign in after the container starts. Do not bake credentials into the container image. Features do not change container privileges or Codex sandbox settings; sandbox availability depends on the host and container configuration.
 
-The Feature version and Codex version are separate. Uncached container builds resolve the current stable release at build time, so two builds of the same Feature version may install different Codex versions. Existing containers are not automatically upgraded. The installer requires access to GitHub's release API and downloads; GitHub API rate limits can affect builds.
+The Feature version and Codex version are separate. Uncached container builds resolve the current stable release at build time, so two builds of the same Feature version may install different Codex versions. Existing containers are not automatically upgraded. If a GitHub request fails, the installer tries OpenAI's release service. An archive retry uses the same version and SHA-256 digest.

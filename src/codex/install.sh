@@ -34,18 +34,24 @@ download() {
         --proto '=https' --proto-redir '=https' "$@"
 }
 
-# Resolve one stable release and its asset digest from the same response.
-download "https://api.github.com/repos/openai/codex/releases/latest" \
-    --output "$tmpdir/release.json"
-tag=$(jq -er 'select(.draft == false and .prerelease == false)
-    | .tag_name | strings | select(test("^rust-v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$tmpdir/release.json")
-sha256=$(jq -er --arg asset "$asset" '.assets[]
-    | select(.name == $asset and .state == "uploaded")
-    | .digest | strings | select(test("^sha256:[0-9a-f]{64}$"))
-    | sub("^sha256:"; "")' "$tmpdir/release.json")
+mirror=https://releases.openai.com/codex
+metadata="$tmpdir/release.json"
+if ! download "https://api.github.com/repos/openai/codex/releases/latest" --output "$metadata"; then
+    echo "GitHub release lookup failed, trying OpenAI's stable channel" >&2
+    download "$mirror/channels/latest" --output "$metadata"
+fi
 
-download "https://github.com/openai/codex/releases/download/$tag/$asset" \
-    --output "$archive"
+tag=$(jq -er 'select((.draft // false) == false and (.prerelease // false) == false)
+    | .tag_name | strings | select(test("^rust-v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$metadata")
+sha256=$(jq -er --arg asset "$asset" '.assets[]
+    | select(.name == $asset and (.state // "uploaded") == "uploaded")
+    | .digest | strings | select(test("^sha256:[0-9a-f]{64}$"))
+    | sub("^sha256:"; "")' "$metadata")
+
+if ! download "https://github.com/openai/codex/releases/download/$tag/$asset" --output "$archive"; then
+    echo "GitHub archive download failed, trying OpenAI for $tag" >&2
+    download "$mirror/releases/${tag#rust-v}/$asset" --output "$archive"
+fi
 printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check
 tar -xzf "$archive" -C "$tmpdir" "$binary"
 install -m 0755 "$tmpdir/$binary" /usr/local/bin/codex
