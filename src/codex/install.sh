@@ -2,8 +2,9 @@
 set -eu
 
 github=https://github.com/openai/codex/releases/download
-github_latest=https://api.github.com/repos/openai/codex/releases/latest
+github_api=https://api.github.com/repos/openai/codex/releases
 mirror=https://releases.openai.com/codex
+version=${VERSION:-latest}
 
 die() {
     echo "$*" >&2
@@ -27,6 +28,11 @@ case "$(uname -m)" in
     aarch64 | arm64) arch=aarch64 ;;
     *) die "Unsupported architecture: $(uname -m)" ;;
 esac
+version=${version#v}
+[ "$version" = latest ] ||
+    printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' ||
+    die "Invalid Codex version: '$version'"
+
 binary="codex-$arch-unknown-linux-musl"
 asset="$binary.tar.gz"
 
@@ -42,7 +48,13 @@ trap 'rm -rf "$tmpdir"' EXIT
 metadata="$tmpdir/release.json"
 archive="$tmpdir/$asset"
 
-download_with_fallback "$github_latest" "$mirror/channels/latest" "$metadata"
+# The mirror fallback for metadata only covers the latest release.
+if [ "$version" = latest ]; then
+    download_with_fallback "$github_api/latest" "$mirror/channels/latest" "$metadata"
+else
+    download "$github_api/tags/rust-v$version" "$metadata" ||
+        die "Could not fetch Codex release $version from GitHub."
+fi
 
 # Accept only a published, stable release tag.
 tag=$(jq -er '
