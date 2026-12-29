@@ -1,7 +1,7 @@
-Installs Codex CLI 0.180.0 from the [official release](https://github.com/openai/codex/releases/tag/rust-v0.180.0), with a pinned SHA-256 checksum for each supported architecture. No Node.js runtime is required.
+Installs the latest stable Codex CLI from the [official GitHub releases](https://github.com/openai/codex/releases/latest). The installer verifies the archive against the SHA-256 digest published in GitHub's release metadata and fails if the digest is missing or does not match. No Node.js runtime is required.
 
 Supports Debian/Ubuntu-based Linux images on AMD64 and ARM64. The executable is installed at `/usr/local/bin/codex` for all container users.
 
 Run `codex` as your normal development user and sign in after the container starts. Do not bake credentials into the container image. Features do not change container privileges or Codex sandbox settings; sandbox availability depends on the host and container configuration.
 
-The feature version and Codex version are separate. An upstream upgrade requires updating the pinned release and both checksums, then releasing a new Feature version.
+The Feature version and Codex version are separate. Uncached container builds resolve the current stable release at build time, so two builds of the same Feature version may install different Codex versions. Existing containers are not automatically upgraded. The installer requires access to GitHub's release API and downloads; GitHub API rate limits can affect builds.
