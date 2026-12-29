@@ -49,12 +49,11 @@ trap 'rm -rf "$tmpdir"' EXIT
 metadata="$tmpdir/release.json"
 archive="$tmpdir/$asset"
 
-# The mirror fallback for metadata only covers the latest release.
 if [ "$version" = latest ]; then
     download_with_fallback "$github_api/latest" "$mirror/channels/latest" "$metadata"
 else
-    download "$github_api/tags/rust-v$version" "$metadata" ||
-        die "Could not fetch Codex release $version from GitHub."
+    download_with_fallback "$github_api/tags/rust-v$version" "$mirror/releases/$version/release.json" "$metadata" ||
+        die "Could not fetch Codex release $version from GitHub or OpenAI."
 fi
 
 # Accept only a published, stable release tag.
@@ -63,6 +62,9 @@ tag=$(jq -er '
     | .tag_name | strings
     | select(test("^rust-v[0-9]+\\.[0-9]+\\.[0-9]+$"))
 ' "$metadata") || die "No stable Codex release found in the release metadata."
+
+[ "$version" = latest ] || [ "$tag" = "rust-v$version" ] ||
+    die "Release metadata returned $tag instead of rust-v$version."
 
 sha256=$(jq -er --arg asset "$asset" '
     .assets[]

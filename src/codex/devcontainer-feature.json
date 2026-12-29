@@ -1,7 +1,7 @@
 {
     "name": "OpenAI Codex CLI",
     "id": "codex",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "description": "Install the OpenAI Codex CLI using a stable native Linux release.",
     "documentationURL": "https://github.com/syaghoubi00/dcf/tree/main/src/codex",
     "options": {
@@ -11,7 +11,7 @@
                 "latest"
             ],
             "default": "latest",
-            "description": "Codex CLI version to install: 'latest' or an exact stable version such as '0.142.4'."
+            "description": "Codex CLI version to install: 'latest' or an exact stable version such as '0.180.0'."
         }
     }
 }
