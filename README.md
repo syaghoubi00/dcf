@@ -4,6 +4,21 @@
 >
 > To provide feedback to the specification, please leave a comment [on spec issue #70](https://github.com/devcontainers/spec/issues/70). For more broad feedback regarding dev container Features, please see [spec issue #61](https://github.com/devcontainers/spec/issues/61).
 
+## Codex CLI
+
+Install the native OpenAI Codex CLI (pinned release, checksum-verified, no Node.js runtime) on AMD64 or ARM64 Debian/Ubuntu-based images:
+
+```json
+{
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+        "ghcr.io/syaghoubi00/dcf/codex:1": {}
+    }
+}
+```
+
+The reference becomes available after the Feature is published and the GHCR package is public. Run `codex` in the container to sign in. See [installation notes](src/codex/NOTES.md).
+
 ## Example Contents
 
 This repository contains a _collection_ of two Features - `hello` and `color`. These Features serve as simple feature implementations.  Each sub-section below shows a sample `devcontainer.json` alongside example usage of the Feature.

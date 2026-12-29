@@ -1,0 +1,7 @@
+{
+    "name": "OpenAI Codex CLI",
+    "id": "codex",
+    "version": "1.0.0",
+    "description": "Install the OpenAI Codex CLI using a pinned native Linux release.",
+    "documentationURL": "https://github.com/syaghoubi00/dcf/tree/main/src/codex"
+}
