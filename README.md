@@ -19,6 +19,23 @@ Install the native OpenAI Codex CLI (latest stable release at build time, checks
 
 The reference becomes available after the Feature is published and the GHCR package is public. Run `codex` in the container to sign in. See [installation notes](src/codex/NOTES.md).
 
+## OpenTofu
+
+Install the [OpenTofu](https://opentofu.org/) CLI (signature and checksum-verified) on AMD64 or ARM64 Debian/Ubuntu-based images:
+
+```json
+{
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+        "ghcr.io/syaghoubi00/dcf/opentofu:1": {
+            "version": "latest"
+        }
+    }
+}
+```
+
+The reference becomes available after the Feature is published and the GHCR package is public. See [installation notes](src/opentofu/NOTES.md).
+
 ## Example Contents
 
 This repository contains a _collection_ of two Features - `hello` and `color`. These Features serve as simple feature implementations.  Each sub-section below shows a sample `devcontainer.json` alongside example usage of the Feature.

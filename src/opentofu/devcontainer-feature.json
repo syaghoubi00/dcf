@@ -1,0 +1,17 @@
+{
+    "name": "OpenTofu",
+    "id": "opentofu",
+    "version": "1.0.0",
+    "description": "Install the OpenTofu CLI (tofu) from the official releases, with signature and checksum verification.",
+    "documentationURL": "https://github.com/syaghoubi00/dcf/tree/main/src/opentofu",
+    "options": {
+        "version": {
+            "type": "string",
+            "proposals": [
+                "latest"
+            ],
+            "default": "latest",
+            "description": "OpenTofu version to install: 'latest' or an exact stable version such as '1.9.0'."
+        }
+    }
+}
