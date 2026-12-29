@@ -56,3 +56,28 @@ jobs:
 
       - name: "Testing global scenarios"
         run: devcontainer features test --global-scenarios-only .
+
+  test-codex:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            baseImage: debian:bookworm
+            remoteUser: root
+          - runner: ubuntu-latest
+            baseImage: mcr.microsoft.com/devcontainers/base:ubuntu
+            remoteUser: vscode
+          - runner: ubuntu-24.04-arm
+            baseImage: mcr.microsoft.com/devcontainers/base:ubuntu
+            remoteUser: vscode
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install devcontainer CLI
+        run: npm install -g @devcontainers/cli
+
+      - name: Test Codex CLI
+        run: devcontainer features test --skip-scenarios -f codex -i ${{ matrix.baseImage }} --remote-user ${{ matrix.remoteUser }} .
