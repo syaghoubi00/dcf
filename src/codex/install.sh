@@ -1,23 +1,37 @@
 #!/bin/sh
 set -eu
 
-case "$(uname -m)" in
-    x86_64)
-        target=x86_64-unknown-linux-musl
-        ;;
-    aarch64|arm64)
-        target=aarch64-unknown-linux-musl
-        ;;
-    *)
-        echo "Unsupported architecture: $(uname -m)" >&2
-        exit 1
-        ;;
-esac
+github=https://github.com/openai/codex/releases/download
+github_latest=https://api.github.com/repos/openai/codex/releases/latest
+mirror=https://releases.openai.com/codex
 
-if ! command -v apt-get >/dev/null 2>&1; then
-    echo "This Feature currently supports Debian and Ubuntu-based images." >&2
+die() {
+    echo "$*" >&2
     exit 1
-fi
+}
+
+download() {
+    curl --fail --silent --show-error --location --retry 3 \
+        --proto '=https' --proto-redir '=https' --output "$2" "$1"
+}
+
+# download_with_fallback <primary url> <fallback url> <destination>
+download_with_fallback() {
+    download "$1" "$3" && return
+    echo "Download from $1 failed, trying $2" >&2
+    download "$2" "$3"
+}
+
+case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64 | arm64) arch=aarch64 ;;
+    *) die "Unsupported architecture: $(uname -m)" ;;
+esac
+binary="codex-$arch-unknown-linux-musl"
+asset="$binary.tar.gz"
+
+command -v apt-get >/dev/null 2>&1 ||
+    die "This Feature currently supports Debian and Ubuntu-based images."
 
 apt-get update
 apt-get install -y --no-install-recommends ca-certificates curl jq
@@ -25,33 +39,32 @@ rm -rf /var/lib/apt/lists/*
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
-binary="codex-$target"
-asset="$binary.tar.gz"
+metadata="$tmpdir/release.json"
 archive="$tmpdir/$asset"
 
-download() {
-    curl --fail --silent --show-error --location --retry 3 \
-        --proto '=https' --proto-redir '=https' "$@"
-}
+download_with_fallback "$github_latest" "$mirror/channels/latest" "$metadata"
 
-mirror=https://releases.openai.com/codex
-metadata="$tmpdir/release.json"
-if ! download "https://api.github.com/repos/openai/codex/releases/latest" --output "$metadata"; then
-    echo "GitHub release lookup failed, trying OpenAI's stable channel" >&2
-    download "$mirror/channels/latest" --output "$metadata"
-fi
+# Accept only a published, stable release tag.
+tag=$(jq -er '
+    select((.draft or .prerelease) | not)
+    | .tag_name | strings
+    | select(test("^rust-v[0-9]+\\.[0-9]+\\.[0-9]+$"))
+' "$metadata") || die "No stable Codex release found in the release metadata."
 
-tag=$(jq -er 'select((.draft // false) == false and (.prerelease // false) == false)
-    | .tag_name | strings | select(test("^rust-v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$metadata")
-sha256=$(jq -er --arg asset "$asset" '.assets[]
+sha256=$(jq -er --arg asset "$asset" '
+    .assets[]
     | select(.name == $asset and (.state // "uploaded") == "uploaded")
-    | .digest | strings | select(test("^sha256:[0-9a-f]{64}$"))
-    | sub("^sha256:"; "")' "$metadata")
+    | .digest | strings
+    | select(test("^sha256:[0-9a-f]{64}$"))
+    | ltrimstr("sha256:")
+' "$metadata") || die "No SHA-256 digest found for $asset in $tag."
 
-if ! download "https://github.com/openai/codex/releases/download/$tag/$asset" --output "$archive"; then
-    echo "GitHub archive download failed, trying OpenAI for $tag" >&2
-    download "$mirror/releases/${tag#rust-v}/$asset" --output "$archive"
-fi
+# Both sources are checked against the same digest.
+download_with_fallback \
+    "$github/$tag/$asset" \
+    "$mirror/releases/${tag#rust-v}/$asset" \
+    "$archive"
 printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check
+
 tar -xzf "$archive" -C "$tmpdir" "$binary"
 install -m 0755 "$tmpdir/$binary" /usr/local/bin/codex
