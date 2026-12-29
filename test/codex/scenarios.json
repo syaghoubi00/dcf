@@ -3,7 +3,7 @@
         "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
         "features": {
             "codex": {
-                "version": "0.142.4"
+                "version": "0.180.0"
             }
         }
     }
