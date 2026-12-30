@@ -1,9 +1,12 @@
 {
     "name": "OpenAI Codex CLI",
     "id": "codex",
-    "version": "1.2.0",
-    "description": "Install the OpenAI Codex CLI using a stable native Linux release or the global npm package.",
+    "version": "1.3.0",
+    "description": "Install the OpenAI Codex CLI from the global npm package.",
     "documentationURL": "https://github.com/syaghoubi00/dcf/tree/main/src/codex",
+    "dependsOn": {
+        "ghcr.io/devcontainers/features/node:2": {}
+    },
     "options": {
         "version": {
             "type": "string",
@@ -12,15 +15,6 @@
             ],
             "default": "latest",
             "description": "Codex CLI version to install: 'latest' or an exact stable version such as '0.180.0'."
-        },
-        "installMethod": {
-            "type": "string",
-            "proposals": [
-                "native",
-                "npm"
-            ],
-            "default": "npm",
-            "description": "Installation method: use the global @openai/codex npm package when npm is available, otherwise fall back to the checksum-verified native installer; set 'native' to force the native installer."
         }
     }
 }
