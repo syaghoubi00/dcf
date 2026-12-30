@@ -2,7 +2,7 @@
 
 ## Codex CLI
 
-Install the native OpenAI Codex CLI (latest stable release at build time, checksum-verified, no Node.js runtime) on AMD64 or ARM64 Debian/Ubuntu-based images:
+Install the OpenAI Codex CLI globally through npm by default (or use the checksum-verified native installer) on Debian/Ubuntu-based images:
 
 ```json
 {

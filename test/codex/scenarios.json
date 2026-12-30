@@ -1,9 +1,16 @@
 {
+    "npm": {
+        "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bookworm",
+        "features": {
+            "codex": {}
+        }
+    },
     "pinned_version": {
         "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
         "features": {
             "codex": {
-                "version": "0.180.0"
+                "version": "0.180.0",
+                "installMethod": "native"
             }
         }
     }
