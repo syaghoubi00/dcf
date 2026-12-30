@@ -1,7 +1,7 @@
 
 # OpenAI Codex CLI (codex)
 
-Install the OpenAI Codex CLI using the global npm package by default, or the checksum-verified native Linux release.
+Install the OpenAI Codex CLI using a stable native Linux release or the global npm package.
 
 ## Example Usage
 
@@ -24,7 +24,7 @@ Supports Debian/Ubuntu-based Linux images on AMD64 and ARM64. The complete nativ
 
 Run `codex login --device-auth` as your normal development user after the container starts (or sign in interactively with `codex`). Device-code authentication must be enabled for your account. Do not bake credentials into the container image. Features do not change container privileges or Codex sandbox settings; sandbox availability depends on the host and container configuration.
 
-On Codespaces or other container hosts that block unprivileged Linux user namespaces, use the global npm installation path if the image already includes Node.js and npm:
+The default npm installation path is used when Node.js and npm are present in the base image:
 
 ```json
 "ghcr.io/syaghoubi00/dcf/codex:1": {
