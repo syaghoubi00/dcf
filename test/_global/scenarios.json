@@ -1,0 +1,9 @@
+{
+    "codex_and_opentofu": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "codex": {},
+            "opentofu": {}
+        }
+    }
+}
