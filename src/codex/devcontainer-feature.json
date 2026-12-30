@@ -5,7 +5,7 @@
     "description": "Install the OpenAI Codex CLI from the global npm package.",
     "documentationURL": "https://github.com/syaghoubi00/dcf/tree/main/src/codex",
     "dependsOn": {
-        "ghcr.io/devcontainers/features/node:1": {}
+        "ghcr.io/devcontainers/features/node:2": {}
     },
     "options": {
         "version": {
