@@ -6,6 +6,7 @@ github=https://github.com/openai/codex/releases/download
 github_api=https://api.github.com/repos/openai/codex/releases
 mirror=https://releases.openai.com/codex
 version=${VERSION:-latest}
+install_method=${INSTALLMETHOD:-npm}
 
 die() {
     echo "$*" >&2
@@ -33,6 +34,26 @@ version=${version#v}
 [ "$version" = latest ] ||
     printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' ||
     die "Invalid Codex version: '$version'"
+
+case "$install_method" in
+    npm|native) ;;
+    *) die "Invalid install method: '$install_method' (expected 'native' or 'npm')" ;;
+esac
+
+if [ "$install_method" = npm ]; then
+    if ! command -v npm >/dev/null 2>&1; then
+        echo "npm is unavailable; falling back to the native Codex installer." >&2
+        install_method=native
+    fi
+fi
+
+if [ "$install_method" = npm ]; then
+
+    package=@openai/codex
+    [ "$version" = latest ] || package="$package@$version"
+    npm install --global --no-fund --no-audit "$package"
+    exit 0
+fi
 
 target="$arch-unknown-linux-musl"
 asset="codex-package-$target.tar.gz"
