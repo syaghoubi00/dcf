@@ -18,10 +18,8 @@
         }
     },
     "features": {
-        "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-        "ghcr.io/syaghoubi00/dcf/codex:1": {
-            "installMethod": "npm"
-        }
+        "ghcr.io/devcontainers/features/docker-in-docker:4": {},
+        "ghcr.io/syaghoubi00/dcf/codex:1": {}
     },
     "remoteUser": "node",
     "updateContentCommand": "npm install -g @devcontainers/cli"
