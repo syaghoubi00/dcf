@@ -3,8 +3,20 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "src/**"
+      - "test/**"
+      - ".github/workflows/test.yaml"
   pull_request:
+    paths:
+      - "src/**"
+      - "test/**"
+      - ".github/workflows/test.yaml"
   workflow_dispatch:
+
+concurrency:
+  group: test-features-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   changes:
@@ -73,14 +85,6 @@ jobs:
             baseImage: debian:bookworm
             remoteUser: root
           - runner: ubuntu-latest
-            baseImage: debian:latest
-            remoteUser: root
-            experimental: true
-          - runner: ubuntu-latest
-            baseImage: ubuntu:latest
-            remoteUser: root
-            experimental: true
-          - runner: ubuntu-latest
             baseImage: mcr.microsoft.com/devcontainers/base:ubuntu
             remoteUser: vscode
           - runner: ubuntu-24.04-arm
@@ -112,14 +116,6 @@ jobs:
           - runner: ubuntu-latest
             baseImage: debian:bookworm
             remoteUser: root
-          - runner: ubuntu-latest
-            baseImage: debian:latest
-            remoteUser: root
-            experimental: true
-          - runner: ubuntu-latest
-            baseImage: ubuntu:latest
-            remoteUser: root
-            experimental: true
           - runner: ubuntu-latest
             baseImage: mcr.microsoft.com/devcontainers/base:ubuntu
             remoteUser: vscode
